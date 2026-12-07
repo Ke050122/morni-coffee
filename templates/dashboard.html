@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>猫腻 MORNI COFFEE - 数据看板</title>
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+    <link rel="stylesheet" href="/static/cafe.css">
+    <style>
+        .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 28px; }
+        .card-stat { background: #fff; border-radius: 16px; padding: 22px; box-shadow: 0 2px 16px rgba(61,43,31,0.06); position: relative; overflow: hidden; }
+        .card-stat::after {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+            background: linear-gradient(90deg, #d4a373, #b8835a);
+        }
+        .card-stat .num { font-size: 30px; font-weight: 800; color: #3d2b1f; line-height: 1.2; }
+        .card-stat .num .unit { font-size: 16px; font-weight: 400; color: #b8835a; }
+        .card-stat .label { font-size: 13px; color: #8b7356; margin-top: 6px; letter-spacing: 0.5px; }
+        .card-stat .icon { font-size: 24px; margin-bottom: 10px; }
+        .dashboard-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .panel { background: #fff; border-radius: 16px; padding: 20px; box-shadow: 0 2px 16px rgba(61,43,31,0.06); }
+        .panel h3 { font-size: 15px; font-weight: 700; color: #5c4033; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; padding-bottom: 10px; border-bottom: 1.5px solid #f0ebe4; }
+        .rank-item, .recent-item { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid #f5efe8; font-size: 14px; }
+        .rank-item:last-child, .recent-item:last-child { border: none; }
+        .rank-item .rank { width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; margin-right: 8px; flex-shrink: 0; }
+        .rank-1 { background: #fcf3cf; color: #8b6914; }
+        .rank-2 { background: #ebedef; color: #566573; }
+        .rank-3 { background: #f0ebe4; color: #8b7356; }
+        .rank-other { background: #f5f2ed; color: #b0a090; }
+        .cat-bar { display: flex; align-items: center; gap: 8px; margin: 5px 0; font-size: 13px; }
+        .cat-bar .bar-wrap { flex: 1; height: 22px; background: #f0ebe4; border-radius: 11px; overflow: hidden; }
+        .cat-bar .bar-fill { height: 100%; border-radius: 11px; background: linear-gradient(90deg, #d4a373, #b8835a); text-align: right; padding-right: 8px; font-size: 11px; color: #fff; line-height: 22px; font-weight: 500; }
+        .empty-state { text-align: center; padding: 24px 0; color: #c0b0a0; font-size: 13px; }
+        @media (max-width: 700px) { .dashboard-grid { grid-template-columns: 1fr; } .cards { grid-template-columns: repeat(2,1fr); } }
+        @media (max-width: 480px) { .cards { grid-template-columns: 1fr; } .card-stat { padding: 16px; } }
+    </style>
+</head>
+<body>
+    {% include "nav.html" %}
+    <div class="main-box">
+        <div class="header">
+            <div class="header-left">
+                <div class="header-icon">📊</div>
+                <h1>数据看板 <span>猫腻 MORNI COFFEE</span></h1>
+            </div>
+            <span style="font-size:13px; color:#b0a090;">{{ today_orders }} 单 · ¥{{ today_revenue }} 今日</span>
+        </div>
+
+        <div class="cards">
+            <div class="card-stat">
+                <div class="icon">🧾</div>
+                <div class="num">{{ today_orders }}<span class="unit"> 单</span></div>
+                <div class="label">今日订单</div>
+            </div>
+            <div class="card-stat">
+                <div class="icon">💰</div>
+                <div class="num">{{ today_revenue }}<span class="unit"> 元</span></div>
+                <div class="label">今日营收</div>
+            </div>
+            <div class="card-stat">
+                <div class="icon">👥</div>
+                <div class="num">{{ member_count }}<span class="unit"> 人</span></div>
+                <div class="label">会员总数</div>
+            </div>
+            <div class="card-stat">
+                <div class="icon">📦</div>
+                <div class="num">{{ menu_count }}<span class="unit"> 款</span></div>
+                <div class="label">在售商品</div>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+            <div class="panel">
+                <h3>🔥 热销排行 TOP5</h3>
+                {% if top_items %}
+                {% for item in top_items %}
+                <div class="rank-item">
+                    <span>
+                        <span class="rank rank-{% if loop.index == 1 %}1{% elif loop.index == 2 %}2{% elif loop.index == 3 %}3{% else %}other{% endif %}">{{ loop.index }}</span>
+                        {{ item.name }}
+                    </span>
+                    <span style="color:#8b7356; font-size:13px;">已售 {{ item.sold }} 份</span>
+                </div>
+                {% endfor %}
+                {% else %}
+                <div class="empty-state">还没有销售数据，去点单吧 ☕</div>
+                {% endif %}
+            </div>
+
+            <div class="panel">
+                <h3>📂 分类分布</h3>
+                {% set total_cat = cat_data.values()|sum %}
+                {% for cat_name, count in cat_data.items() %}
+                <div class="cat-bar">
+                    <span style="width:56px; flex-shrink:0;">{{ cat_name }}</span>
+                    <div class="bar-wrap">
+                        <div class="bar-fill" style="width: {{ (count/total_cat*100)|int if total_cat > 0 else 0 }}%;">{{ count }}</div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="panel">
+                <h3>👥 会员概览</h3>
+                {% if member_levels %}
+                {% for lv, cnt in member_levels.items() %}
+                <div class="rank-item">
+                    <span>
+                        {% if lv == "钻石会员" %}💎{% elif lv == "金牌会员" %}🥇{% elif lv == "银牌会员" %}🥈{% else %}🪪{% endif %}
+                        {{ lv }}
+                    </span>
+                    <span style="color:#8b7356;">{{ cnt }} 人</span>
+                </div>
+                {% endfor %}
+                {% else %}
+                <div class="empty-state">还没有会员，去新增吧 👥</div>
+                {% endif %}
+            </div>
+
+            <div class="panel">
+                <h3>🕐 近期订单</h3>
+                {% if recent_orders %}
+                {% for o in recent_orders %}
+                <div class="recent-item">
+                    <span style="display:flex; align-items:center; gap:6px;">
+                        <span class="badge" style="font-size:10px;
+                            {% if o.status == '待制作' %}background:#f5e0de;color:#a94442;
+                            {% elif o.status == '制作中' %}background:#fdf6e3;color:#8a6d3b;
+                            {% else %}background:#e8f0e0;color:#4a7a4a;{% endif %}">
+                            {{ o.status }}
+                        </span>
+                        <code style="font-size:12px;">{{ o.order_no }}</code>
+                    </span>
+                    <span style="font-weight:600; color:#b8835a;">¥{{ "%.1f"|format(o.final_price) }}</span>
+                </div>
+                {% endfor %}
+                {% else %}
+                <div class="empty-state">还没有订单，去点单吧 🛒</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</body>
+</html>

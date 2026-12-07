@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>猫腻 MORNI COFFEE - 编辑菜单项</title>
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+    <link rel="stylesheet" href="/static/cafe.css">
+</head>
+<body>
+    {% include "nav.html" %}
+    <div class="form-card">
+        <h2>☕ 编辑菜单项 <span>猫腻 MORNI COFFEE</span></h2>
+        <form method="post">
+            <div class="item">
+                <label>品名：</label>
+                <input type="text" name="name" value="{{ item.name }}" required>
+            </div>
+            <div class="item">
+                <label>分类：</label>
+                <select name="category_id" required>
+                    {% for c in categories %}
+                    <option value="{{ c.id }}" {% if item.category_id == c.id %}selected{% endif %}>{{ c.icon }} {{ c.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="item">
+                <label>价格：</label>
+                <input type="text" name="price" value="{{ item.price }}" required>
+            </div>
+            <div class="item">
+                <label>描述：</label>
+                <textarea name="description">{{ item.description or "" }}</textarea>
+            </div>
+            <div class="item">
+                <input type="checkbox" name="is_featured" id="is_featured" {% if item.is_featured %}checked{% endif %}>
+                <label for="is_featured" class="inline-label">设为推荐</label>
+                &nbsp;&nbsp;
+                <input type="checkbox" name="is_available" id="is_available" {% if item.is_available %}checked{% endif %}>
+                <label for="is_available" class="inline-label">在售中</label>
+            </div>
+            <button class="submit-btn" type="submit">保 存 修 改</button>
+        </form>
+        <a href="/menu/list" class="back-link">← 返回菜单列表</a>
+    </div>
+</body>
+</html>

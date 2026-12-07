@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>猫腻 MORNI COFFEE - 编辑会员</title>
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+    <link rel="stylesheet" href="/static/cafe.css">
+</head>
+<body>
+    {% include "nav.html" %}
+    <div class="form-card">
+        <h2 style="display:flex; align-items:center; gap:8px; justify-content:center; margin-bottom:28px;">
+            <span style="width:36px;height:36px;background:linear-gradient(135deg,#d4a373,#b8835a);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;">✏️</span>
+            <span style="color:#3d2b1f; font-size:20px; font-weight:700;">编辑会员</span>
+        </h2>
+        <form method="post">
+            <div class="item">
+                <label>姓名：</label>
+                <input type="text" name="name" value="{{ m.name }}" required>
+            </div>
+            <div class="item">
+                <label>手机号：</label>
+                <input type="text" name="phone" value="{{ m.phone }}" required>
+            </div>
+            <div class="item">
+                <label>性别：</label>
+                <select name="gender">
+                    <option value="">未设置</option>
+                    <option value="男" {% if m.gender == "男" %}selected{% endif %}>男</option>
+                    <option value="女" {% if m.gender == "女" %}selected{% endif %}>女</option>
+                </select>
+            </div>
+            <div class="item">
+                <label>生日：</label>
+                <input type="date" name="birthday" value="{{ m.birthday }}">
+            </div>
+            <div class="item">
+                <label>等级：</label>
+                <select name="level">
+                    <option value="普通会员" {% if m.level == "普通会员" %}selected{% endif %}>普通会员</option>
+                    <option value="银牌会员" {% if m.level == "银牌会员" %}selected{% endif %}>银牌会员</option>
+                    <option value="金牌会员" {% if m.level == "金牌会员" %}selected{% endif %}>金牌会员</option>
+                    <option value="钻石会员" {% if m.level == "钻石会员" %}selected{% endif %}>钻石会员</option>
+                </select>
+            </div>
+            <div class="item">
+                <label>积分：</label>
+                <input type="number" name="points" value="{{ m.points }}">
+            </div>
+            <div class="item">
+                <label>备注：</label>
+                <textarea name="notes">{{ m.notes or "" }}</textarea>
+            </div>
+            <button class="submit-btn" type="submit">保 存 修 改</button>
+        </form>
+        <a href="/member/list" class="back-link">← 返回会员列表</a>
+    </div>
+</body>
+</html>

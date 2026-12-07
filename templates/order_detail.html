@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>猫腻 MORNI COFFEE - 订单详情</title>
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+    <link rel="stylesheet" href="/static/cafe.css">
+</head>
+<body>
+    {% include "nav.html" %}
+    <div class="main-box">
+        <div class="header">
+            <h1>🧾 订单详情 <span>#{{ order.order_no }}</span></h1>
+            <div style="display:flex; gap:10px;">
+                <a href="/order/list" class="btn btn-primary">← 返回列表</a>
+                <a href="/order/add" class="btn btn-success">➕ 新订单</a>
+            </div>
+        </div>
+
+        <div style="display:flex; gap:20px; flex-wrap:wrap;">
+            <!-- 订单信息 -->
+            <div style="flex:1; min-width:280px; background:#fff; border-radius:16px; padding:24px; box-shadow:0 2px 20px rgba(61,43,31,0.06);">
+                <h3 style="color:#5c4033; margin-bottom:16px; font-size:17px;">📋 订单信息</h3>
+                <table style="width:100%; border-collapse:collapse;">
+                    <tr><td style="padding:6px 0; color:#8b7356; width:70px;">订单号</td><td style="padding:6px 0;"><code>{{ order.order_no }}</code></td></tr>
+                    <tr><td style="padding:6px 0; color:#8b7356;">顾客</td><td style="padding:6px 0;">{{ order.member_name }}</td></tr>
+                    <tr><td style="padding:6px 0; color:#8b7356;">总价</td><td style="padding:6px 0;">¥{{ "%.1f"|format(order.total_price) }}</td></tr>
+                    <tr><td style="padding:6px 0; color:#8b7356;">实付</td><td style="padding:6px 0;"><strong style="color:#c0392b; font-size:20px;">¥{{ "%.1f"|format(order.final_price) }}</strong></td></tr>
+                    <tr><td style="padding:6px 0; color:#8b7356;">支付</td><td style="padding:6px 0;">{{ order.payment }}</td></tr>
+                    <tr><td style="padding:6px 0; color:#8b7356;">时间</td><td style="padding:6px 0;">{{ order.created_at.strftime("%Y-%m-%d %H:%M") }}</td></tr>
+                    <tr><td style="padding:6px 0; color:#8b7356;">备注</td><td style="padding:6px 0;">{{ order.note or "-" }}</td></tr>
+                </table>
+            </div>
+
+            <!-- 商品明细 -->
+            <div style="flex:2; min-width:400px; background:#fff; border-radius:16px; padding:24px; box-shadow:0 2px 20px rgba(61,43,31,0.06);">
+                <h3 style="color:#5c4033; margin-bottom:16px; font-size:17px;">🛒 商品明细</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>品名</th>
+                                <th style="width:50px;">数量</th>
+                                <th style="width:60px;">单价</th>
+                                <th style="width:80px;">甜度</th>
+                                <th style="width:60px;">温度</th>
+                                <th style="width:100px;">加料</th>
+                                <th style="width:70px;">小计</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for oi in order.items %}
+                            <tr>
+                                <td style="font-weight:600;">{{ oi.item_name }}</td>
+                                <td style="text-align:center;">{{ oi.quantity }}</td>
+                                <td style="text-align:center;">¥{{ "%.1f"|format(oi.unit_price) }}</td>
+                                <td style="text-align:center; font-size:12px; color:#8b7356;">{{ oi.sweetness or "-" }}</td>
+                                <td style="text-align:center; font-size:12px; color:#8b7356;">{{ oi.temperature or "-" }}</td>
+                                <td style="text-align:center; font-size:12px; color:#8b7356;">{{ oi.add_ons or "-" }}</td>
+                                <td style="text-align:right; font-weight:700;">¥{{ "%.1f"|format(oi.subtotal) }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="6" style="text-align:right; padding:12px 8px; font-size:16px; font-weight:700; color:#5c4033;">合计</td>
+                                <td style="text-align:right; padding:12px 8px; font-size:18px; font-weight:700; color:#c0392b;">¥{{ "%.1f"|format(order.final_price) }}</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

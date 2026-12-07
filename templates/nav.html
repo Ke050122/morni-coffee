@@ -1,0 +1,14 @@
+<nav class="nav">
+    <a href="/menu/list" class="nav-brand">
+        <div class="logo-icon">☕</div>
+        <div>
+            <div class="logo-text">猫腻 MORNI</div>
+            <div class="logo-sub">COFFEE</div>
+        </div>
+    </a>
+    <div class="nav-links">
+        <a href="/order/add" class="{% if request.path == '/order/add' %}active{% endif %}">🛒 点单</a>
+        <a href="/order/list" class="{% if request.path.startswith('/order/list') or request.path.startswith('/order/detail') %}active{% endif %}">🧾 订单</a>
+        <a href="/menu/list" class="{% if request.path.startswith('/menu') %}active{% endif %}">📋 菜单</a>
+    </div>
+</nav>

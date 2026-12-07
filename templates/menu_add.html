@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>猫腻 MORNI COFFEE - 新增菜单项</title>
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+    <link rel="stylesheet" href="/static/cafe.css">
+</head>
+<body>
+    {% include "nav.html" %}
+    <div class="form-card">
+        <h2>☕ 新增菜单项 <span>猫腻 MORNI COFFEE</span></h2>
+        <form method="post">
+            <div class="item">
+                <label>品名：</label>
+                <input type="text" name="name" placeholder="例：枫伴青（冰/热）" required>
+            </div>
+            <div class="item">
+                <label>分类：</label>
+                <select name="category_id" required>
+                    <option value="">请选择分类</option>
+                    {% for c in categories %}
+                    <option value="{{ c.id }}">{{ c.icon }} {{ c.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="item">
+                <label>价格：</label>
+                <input type="text" name="price" placeholder="例：M 15 / L 18" required>
+            </div>
+            <div class="item">
+                <label>描述：</label>
+                <textarea name="description" placeholder="简短介绍..."></textarea>
+            </div>
+            <div class="item">
+                <input type="checkbox" name="is_featured" id="is_featured">
+                <label for="is_featured" class="inline-label">设为推荐</label>
+            </div>
+            <button class="submit-btn" type="submit">提 交 保 存</button>
+        </form>
+        <a href="/menu/list" class="back-link">← 返回菜单列表</a>
+    </div>
+</body>
+</html>

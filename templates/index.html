@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>猫腻 MORNI COFFEE - 登录</title>
+    <link rel="stylesheet" href="/static/cafe.css">
+</head>
+<body class="login-page">
+    <div class="login-card">
+        <div class="login-left">
+            <div class="login-brand-icon">🐱</div>
+            <h1 class="login-brand-title">猫腻 MORNI</h1>
+            <p class="login-brand-sub">COFFEE</p>
+            <p class="login-brand-desc">每一杯都有猫腻<br>Every cup has a story</p>
+        </div>
+        <div class="login-right">
+            <h2 class="form-title">管理员登录</h2>
+            <form id="loginForm" novalidate>
+                <div class="form-group">
+                    <label for="username">账号</label>
+                    <input type="text" id="username" class="form-input" placeholder="请输入账号" autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label for="password">密码</label>
+                    <input type="password" id="password" class="form-input" placeholder="请输入密码" autocomplete="off">
+                </div>
+                <div class="error-message" id="errorMsg"></div>
+                <button type="submit" class="login-btn" id="loginBtn">登 录</button>
+            </form>
+        </div>
+    </div>
+    <script>
+        (function() {
+            var f = document.getElementById('loginForm');
+            var u = document.getElementById('username');
+            var p = document.getElementById('password');
+            var e = document.getElementById('errorMsg');
+            var b = document.getElementById('loginBtn');
+
+            function showError(t) { e.textContent = t; e.style.visibility = 'visible'; }
+            function hideError() { e.textContent = ''; e.style.visibility = 'hidden'; }
+            function setLoading(l) {
+                if (l) { b.classList.add('loading'); b.textContent = '登录中...'; b.disabled = true; }
+                else { b.classList.remove('loading'); b.textContent = '登 录'; b.disabled = false; }
+            }
+            function validate() {
+                if (u.value.trim() === '') { showError('请输入账号'); u.focus(); return false; }
+                if (p.value.trim() === '') { showError('请输入密码'); p.focus(); return false; }
+                return true;
+            }
+            f.addEventListener('submit', function(e) {
+                e.preventDefault(); hideError(); if (!validate()) return; setLoading(true);
+                fetch('/user/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: u.value.trim(), password: p.value.trim() })
+                })
+                .then(function(r) { return r.json(); })
+                .then(function(d) {
+                    setLoading(false);
+                    if (d.code === 200) window.location.href = '/menu/list';
+                    else showError(d.message);
+                })
+                .catch(function() { setLoading(false); showError('网络异常，请稍后重试'); });
+            });
+            u.addEventListener('input', hideError);
+            p.addEventListener('input', hideError);
+        })();
+    </script>
+</body>
+</html>

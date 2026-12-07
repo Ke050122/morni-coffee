@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>猫腻 MORNI COFFEE - 会员列表</title>
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+    <link rel="stylesheet" href="/static/cafe.css">
+    <style>
+        .level-badge { font-weight: 600; font-size: 13px; padding: 2px 12px; border-radius: 20px; display: inline-block; }
+        .lv-diamond { background: #d5f5e3; color: #1e8449; }
+        .lv-gold { background: #fcf3cf; color: #8b6914; }
+        .lv-silver { background: #ebedef; color: #566573; }
+        .lv-normal { background: #f0ebe4; color: #6d5344; }
+    </style>
+</head>
+<body>
+    {% include "nav.html" %}
+    <div class="main-box">
+        <div class="header">
+            <div class="header-left">
+                <div class="header-icon">👥</div>
+                <h1>会员管理 <span>猫腻 MORNI COFFEE</span></h1>
+            </div>
+            <a href="/member/add" class="btn btn-success">➕ 新增会员</a>
+        </div>
+
+        <div class="toolbar">
+            <div class="search-area">
+                <form action="/member/list" method="get" style="display:flex; gap:10px;">
+                    <input type="text" name="keyword" value="{{ keyword }}" placeholder="搜索姓名或手机号...">
+                    <button type="submit" class="btn btn-primary">🔍 搜索</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="stats">👥 共 {{ total }} 位会员</div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>姓名</th>
+                        <th>手机号</th>
+                        <th>性别</th>
+                        <th>等级</th>
+                        <th>积分</th>
+                        <th>累计消费</th>
+                        <th>注册日期</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for m in members %}
+                    <tr>
+                        <td>{{ m.id }}</td>
+                        <td><strong>{{ m.name }}</strong></td>
+                        <td>{{ m.phone }}</td>
+                        <td>{{ m.gender or "-" }}</td>
+                        <td>
+                            {% if m.level == "钻石会员" %}
+                                <span class="level-badge lv-diamond">💎 {{ m.level }}</span>
+                            {% elif m.level == "金牌会员" %}
+                                <span class="level-badge lv-gold">🥇 {{ m.level }}</span>
+                            {% elif m.level == "银牌会员" %}
+                                <span class="level-badge lv-silver">🥈 {{ m.level }}</span>
+                            {% else %}
+                                <span class="level-badge lv-normal">🪪 {{ m.level }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ m.points }}</td>
+                        <td>¥{{ "%.1f"|format(m.total_spent) }}</td>
+                        <td>{{ m.join_date.strftime("%Y-%m-%d") }}</td>
+                        <td>
+                            <a href="/member/edit/{{ m.id }}" class="btn btn-primary btn-sm">编辑</a>
+                            <a href="/member/delete/{{ m.id }}" class="btn btn-danger btn-sm"
+                               onclick="return confirm('确定删除会员「{{ m.name }}」？')">删除</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="page-box">
+            {% if page > 1 %}
+                <a href="/member/list?page={{page-1}}&keyword={{keyword}}">← 上一页</a>
+            {% else %}
+                <a class="disabled">← 上一页</a>
+            {% endif %}
+            <span>第 {{ page }} 页 / 共 {{ (total // size) + (1 if total % size > 0 else 0) }} 页</span>
+            {% if page*size < total %}
+                <a href="/member/list?page={{page+1}}&keyword={{keyword}}">下一页 →</a>
+            {% else %}
+                <a class="disabled">下一页 →</a>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

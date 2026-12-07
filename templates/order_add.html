@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>猫腻 MORNI COFFEE - 点单</title>
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+    <link rel="stylesheet" href="/static/cafe.css">
+    <style>
+        .order-layout { display: flex; gap: 24px; align-items: flex-start; }
+        .order-left { flex: 1; min-width: 0; }
+        .order-right { width: 380px; flex-shrink: 0; }
+
+        .cat-section { margin-bottom: 20px; }
+        .cat-title {
+            font-size: 15px; font-weight: 700; color: #5c4033;
+            padding: 8px 0 10px; border-bottom: 1.5px solid #e8ddd0; margin-bottom: 10px;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .cat-title .icon { font-size: 20px; }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 8px;
+        }
+        .menu-card {
+            padding: 12px 10px;
+            border-radius: 12px;
+            border: 1.5px solid #e8ddd0;
+            cursor: pointer;
+            transition: all 0.25s;
+            background: #fdfcfa;
+            text-align: center;
+        }
+        .menu-card:hover {
+            border-color: #b8835a;
+            background: #f5ede4;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(184,131,90,0.15);
+        }
+        .menu-card .name { font-size: 13px; font-weight: 600; color: #3d2b1f; margin-bottom: 4px; }
+        .menu-card .price { font-size: 12px; color: #b8835a; font-weight: 500; }
+        .menu-card .badge-feat {
+            display: inline-block; font-size: 10px; background: #fdf6e3; color: #b8860b;
+            padding: 1px 6px; border-radius: 8px; margin-top: 4px;
+        }
+
+        .cart-panel {
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 2px 24px rgba(61,43,31,0.08);
+            padding: 20px;
+            position: sticky;
+            top: 88px;
+        }
+        .cart-panel h3 {
+            font-size: 17px; font-weight: 700; color: #3d2b1f;
+            padding-bottom: 14px; border-bottom: 2px solid #f0ebe4;
+            margin-bottom: 14px; display: flex; align-items: center; gap: 8px;
+        }
+        .cart-empty {
+            text-align: center; padding: 40px 0; color: #c0b0a0; font-size: 14px;
+        }
+        .cart-items { max-height: 420px; overflow-y: auto; }
+        .cart-item {
+            padding: 12px 0;
+            border-bottom: 1px solid #f0ebe4;
+        }
+        .cart-item:last-child { border-bottom: none; }
+        .cart-item .row1 {
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .cart-item .row1 .name { font-weight: 600; font-size: 14px; color: #3d2b1f; }
+        .cart-item .row1 .subtotal { color: #b8835a; font-weight: 700; font-size: 14px; }
+        .cart-item .row2 { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+        .cart-item .row2 select, .cart-item .row2 input {
+            font-size: 11px; padding: 4px 6px;
+            border: 1px solid #ddd0c0; border-radius: 6px;
+            background: #fdfcfa; outline: none; font-family: inherit;
+        }
+        .cart-item .row2 .qty { width: 46px; text-align: center; }
+        .cart-item .del-btn {
+            background: none; border: none; color: #c0392b; cursor: pointer;
+            font-size: 16px; padding: 0 2px; line-height: 1;
+        }
+        .cart-footer { border-top: 2px solid #f0ebe4; padding-top: 14px; margin-top: 6px; }
+        .cart-total {
+            display: flex; justify-content: space-between;
+            font-size: 20px; font-weight: 700; color: #3d2b1f; margin-bottom: 6px;
+        }
+        .cart-total .amount { color: #c0392b; }
+        .cart-info input, .cart-info select {
+            width: 100%; padding: 8px 12px; margin-top: 8px;
+            border: 1.5px solid #ddd0c0; border-radius: 8px;
+            font-size: 13px; font-family: inherit; background: #fdfcfa; outline: none;
+        }
+        .cart-info input:focus, .cart-info select:focus {
+            border-color: #b8835a; box-shadow: 0 0 0 2px rgba(184,131,90,0.12);
+        }
+        .cart-actions { display: flex; gap: 10px; margin-top: 14px; }
+        .cart-actions .btn { flex: 1; text-align: center; justify-content: center; }
+        .badge-qty {
+            display: inline-block;
+            background: #c0392b; color: #fff;
+            font-size: 10px; font-weight: 700;
+            padding: 1px 7px; border-radius: 10px;
+            margin-left: 6px;
+        }
+    </style>
+</head>
+<body>
+    {% include "nav.html" %}
+    <div class="main-box">
+        <div class="header">
+            <h1>🛒 快速点单 <span>猫腻 MORNI COFFEE</span></h1>
+        </div>
+
+        <form method="post" id="orderForm">
+            <div class="order-layout">
+                <!-- 左侧：商品选择区 -->
+                <div class="order-left">
+                    {% for cat, items in items_by_cat.items() %}
+                    <div class="cat-section">
+                        <div class="cat-title">
+                            <span class="icon">{{ cat.icon }}</span>
+                            {{ cat.name }}
+                            <span style="font-size:12px; color:#b0a090; font-weight:400;">{{ items|length }}</span>
+                        </div>
+                        <div class="menu-grid">
+                            {% for item in items %}
+                            <div class="menu-card" onclick="addToCart({{ item.id }}, '{{ item.name|e }}', '{{ item.price|e }}')">
+                                <div class="name">{{ item.name }}</div>
+                                <div class="price">{{ item.price }}</div>
+                                {% if item.is_featured %}<div class="badge-feat">★ 推荐</div>{% endif %}
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- 右侧：购物车 -->
+                <div class="order-right">
+                    <div class="cart-panel" id="cartPanel">
+                        <h3>🛒 购物车 <span id="cartCount" class="badge-qty" style="display:none;">0</span></h3>
+                        <div id="cartEmpty" class="cart-empty">点击左侧商品添加</div>
+                        <div class="cart-items" id="cartItems" style="display:none;"></div>
+                        <div class="cart-footer" id="cartFooter" style="display:none;">
+                            <div class="cart-total">
+                                <span>合计</span>
+                                <span class="amount" id="cartTotal">¥0</span>
+                            </div>
+                            <div class="cart-info">
+                                <input type="text" name="member_name" placeholder="顾客名（默认散客）">
+                                <select name="payment">
+                                    <option value="微信">微信</option>
+                                    <option value="支付宝">支付宝</option>
+                                    <option value="现金">现金</option>
+                                </select>
+                                <input type="text" name="note" placeholder="备注（选填）">
+                            </div>
+                            <div class="cart-actions">
+                                <button type="button" class="btn btn-danger" onclick="clearCart()">清空</button>
+                                <button type="submit" class="btn btn-success">提交订单</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        var cart = [];
+        var counter = 0;
+
+        function addToCart(id, name, price) {
+            var uid = 'c' + (counter++);
+            var unitPrice = parsePrice(price);
+            cart.push({uid: uid, id: id, name: name, price: unitPrice, qty: 1, sweetness: '', temp: '', addon: ''});
+            renderCart();
+        }
+
+        function parsePrice(s) {
+            var parts = s.split(' ');
+            for (var i = parts.length - 1; i >= 0; i--) {
+                var n = parseFloat(parts[i]);
+                if (!isNaN(n)) return n;
+            }
+            return 15;
+        }
+
+        function removeFromCart(uid) {
+            cart = cart.filter(function(c) { return c.uid !== uid; });
+            renderCart();
+        }
+
+        function updateField(uid, field, val) {
+            for (var i = 0; i < cart.length; i++) {
+                if (cart[i].uid === uid) { cart[i][field] = val; break; }
+            }
+            renderCart();
+        }
+
+        function clearCart() {
+            if (cart.length === 0) return;
+            if (!confirm('确定清空购物车？')) return;
+            cart = [];
+            renderCart();
+        }
+
+        var sweetOpts = ['', '无糖 0%', '微糖 25%', '半糖 50%', '少糖 75%', '多糖 120%'];
+        var tempOpts = ['', '多冰', '少冰', '常温', '温', '热'];
+        var addonOpts = ['', '蓝水晶', '水晶冻', '椰果', '燕麦', '脆波波', '丸子', '爆爆蛋', '黑糖水晶', '白朗姆酒30ml', '浓缩咖啡30ml'];
+
+        function renderCart() {
+            var empty = document.getElementById('cartEmpty');
+            var itemsDiv = document.getElementById('cartItems');
+            var footer = document.getElementById('cartFooter');
+            var totalEl = document.getElementById('cartTotal');
+            var countEl = document.getElementById('cartCount');
+
+            if (cart.length === 0) {
+                empty.style.display = 'block';
+                itemsDiv.style.display = 'none';
+                footer.style.display = 'none';
+                countEl.style.display = 'none';
+                return;
+            }
+
+            empty.style.display = 'none';
+            itemsDiv.style.display = 'block';
+            footer.style.display = 'block';
+            countEl.style.display = 'inline-block';
+            countEl.textContent = cart.length;
+
+            var html = '';
+            var total = 0;
+            for (var i = 0; i < cart.length; i++) {
+                var c = cart[i];
+                var sub = c.price * c.qty;
+                total += sub;
+                html += '<div class=\"cart-item\">';
+                html += '<div class=\"row1\"><span class=\"name\">' + c.name + '</span><span class=\"subtotal\">¥' + sub.toFixed(1) + '</span></div>';
+                html += '<div class=\"row2\">';
+
+                html += '<select onchange=\"updateField(\'' + c.uid + '\',\'sweetness\',this.value)\">';
+                for (var s = 0; s < sweetOpts.length; s++) {
+                    html += '<option value=\"' + sweetOpts[s] + '\"' + (c.sweetness === sweetOpts[s] ? ' selected' : '') + '>' + sweetOpts[s] + '</option>';
+                }
+                html += '</select>';
+
+                html += '<select onchange=\"updateField(\'' + c.uid + '\',\'temp\',this.value)\">';
+                for (var t = 0; t < tempOpts.length; t++) {
+                    html += '<option value=\"' + tempOpts[t] + '\"' + (c.temp === tempOpts[t] ? ' selected' : '') + '>' + tempOpts[t] + '</option>';
+                }
+                html += '</select>';
+
+                html += '<select onchange=\"updateField(\'' + c.uid + '\',\'addon\',this.value)\">';
+                for (var a = 0; a < addonOpts.length; a++) {
+                    html += '<option value=\"' + addonOpts[a] + '\"' + (c.addon === addonOpts[a] ? ' selected' : '') + '>' + addonOpts[a] + '</option>';
+                }
+                html += '</select>';
+
+                html += '<input type=\"number\" class=\"qty\" value=\"' + c.qty + '\" min=\"1\" onchange=\"updateField(\'' + c.uid + '\',\'qty\',parseInt(this.value)||1)\">';
+                html += '<button type=\"button\" class=\"del-btn\" onclick=\"removeFromCart(\'' + c.uid + '\')\">✕</button>';
+                html += '</div></div>';
+            }
+
+            itemsDiv.innerHTML = html;
+            totalEl.textContent = '¥' + total.toFixed(1);
+            syncForm();
+        }
+
+        function syncForm() {
+            var form = document.getElementById('orderForm');
+            var old = form.querySelectorAll('.cart-hidden');
+            for (var i = 0; i < old.length; i++) old[i].remove();
+            for (var j = 0; j < cart.length; j++) {
+                var c = cart[j];
+                form.insertAdjacentHTML('beforeend', '<input class="cart-hidden" type="hidden" name="item_id[]" value="' + c.id + '">');
+                form.insertAdjacentHTML('beforeend', '<input class="cart-hidden" type="hidden" name="qty[]" value="' + c.qty + '">');
+                form.insertAdjacentHTML('beforeend', '<input class="cart-hidden" type="hidden" name="sweetness[]" value="' + c.sweetness + '">');
+                form.insertAdjacentHTML('beforeend', '<input class="cart-hidden" type="hidden" name="temp[]" value="' + c.temp + '">');
+                form.insertAdjacentHTML('beforeend', '<input class="cart-hidden" type="hidden" name="add_on[]" value="' + c.addon + '">');
+            }
+        }
+
+        document.getElementById('orderForm').addEventListener('submit', function(e) {
+            if (cart.length === 0) {
+                e.preventDefault();
+                alert('请至少添加一个商品！');
+            }
+        });
+    </script>
+</body>
+</html>
