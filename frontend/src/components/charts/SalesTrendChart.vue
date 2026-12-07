@@ -13,7 +13,7 @@ const option = computed<EChartsOption>(() => {
     color: [palette[0], palette[3]],
     tooltip: { trigger: 'axis' },
     legend: { data: ['订单数', '营收(元)'], right: 10, top: 0 },
-    grid: { left: 12, right: 16, top: 36, bottom: 8, containLabel: true },
+    grid: { left: 12, right: 16, top: 44, bottom: 8, containLabel: true },
     xAxis: {
       type: 'category',
       data: dates,
@@ -22,8 +22,8 @@ const option = computed<EChartsOption>(() => {
       axisLabel: { color: '#8b7356' },
     },
     yAxis: [
-      { type: 'value', name: '订单', splitLine: { lineStyle: { color: '#f3ece4' } }, axisLabel: { color: '#8b7356' } },
-      { type: 'value', name: '营收', splitLine: { show: false }, axisLabel: { color: '#8b7356' } },
+      { type: 'value', splitLine: { lineStyle: { color: '#f3ece4' } }, axisLabel: { color: '#8b7356' } },
+      { type: 'value', splitLine: { show: false }, axisLabel: { color: '#8b7356' } },
     ],
     series: [
       {
