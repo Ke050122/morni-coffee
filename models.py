@@ -16,6 +16,9 @@ def _database_uri() -> str:
     # Render / Heroku 风格的 postgres:// 需改写为 postgresql://
     if url.startswith("postgres://"):
         url = url.replace("postgres://", "postgresql://", 1)
+    # 显式指定 psycopg2 驱动，避免 SQLAlchemy 默认去找未安装的 psycopg(v3)
+    if url.startswith("postgresql://"):
+        url = url.replace("postgresql://", "postgresql+psycopg2://", 1)
     return url
 
 
