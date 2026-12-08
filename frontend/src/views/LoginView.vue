@@ -73,6 +73,7 @@ async function submit() {
             {{ loading ? '登录中...' : '登 录' }}
           </button>
         </form>
+        <RouterLink to="/shop" class="to-shop">☕ 我要点单（顾客入口）→</RouterLink>
       </div>
     </div>
   </div>
@@ -80,4 +81,14 @@ async function submit() {
 
 <style scoped>
 .login-right .login-btn:disabled { opacity: 0.7; cursor: not-allowed; }
+.to-shop {
+  display: block;
+  text-align: center;
+  margin-top: 18px;
+  font-size: 13px;
+  color: #b8835a;
+  text-decoration: none;
+  transition: 0.2s;
+}
+.to-shop:hover { color: #8a5a36; }
 </style>

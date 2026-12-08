@@ -20,3 +20,6 @@ export const updateMenuItem = (id: number, payload: Partial<MenuItem>) =>
 export const deleteMenuItem = (id: number) => data<null>(http.delete(`/menu/items/${id}`))
 
 export const getOrderableMenu = () => data<OrderableMenu>(http.get('/menu/orderable'))
+
+/** 顾客端公开菜单（免登录） */
+export const getPublicMenu = () => data<OrderableMenu>(http.get('/public/menu'))

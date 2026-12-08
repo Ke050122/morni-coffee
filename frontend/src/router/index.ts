@@ -4,12 +4,23 @@ import { useAuthStore } from '@/stores/auth'
 const router = createRouter({
   history: createWebHistory(),
   routes: [
+    // ── 顾客端（公开，无需登录）──
+    {
+      path: '/shop',
+      component: () => import('@/layouts/ShopLayout.vue'),
+      children: [
+        { path: '', name: 'shop', component: () => import('@/views/shop/ShopView.vue'), meta: { public: true, title: '在线点单' } },
+        { path: 'checkout', name: 'shop-checkout', component: () => import('@/views/shop/CheckoutView.vue'), meta: { public: true, title: '确认订单' } },
+        { path: 'success', name: 'shop-success', component: () => import('@/views/shop/SuccessView.vue'), meta: { public: true, title: '下单成功' } },
+      ],
+    },
     {
       path: '/login',
       name: 'login',
       component: () => import('@/views/LoginView.vue'),
       meta: { public: true, title: '登录' },
     },
+    // ── 管理端（需登录）──
     {
       path: '/',
       component: () => import('@/layouts/MainLayout.vue'),

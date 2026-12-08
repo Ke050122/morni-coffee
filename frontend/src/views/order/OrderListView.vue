@@ -75,17 +75,22 @@ onMounted(load)
     <table>
       <thead>
         <tr>
-          <th>ID</th><th>订单号</th><th>顾客</th><th>总价</th><th>实付</th><th>支付</th><th>时间</th><th>操作</th>
+          <th>ID</th><th>订单号</th><th>顾客</th><th>来源</th><th>总价</th><th>实付</th><th>支付</th><th>时间</th><th>操作</th>
         </tr>
       </thead>
       <tbody>
-        <tr v-if="loading"><td colspan="8" style="text-align: center; color: #b0a090">加载中...</td></tr>
-        <tr v-else-if="!orders.length"><td colspan="8" style="text-align: center; color: #b0a090">暂无订单</td></tr>
+        <tr v-if="loading"><td colspan="9" style="text-align: center; color: #b0a090">加载中...</td></tr>
+        <tr v-else-if="!orders.length"><td colspan="9" style="text-align: center; color: #b0a090">暂无订单</td></tr>
         <template v-else>
           <tr v-for="o in orders" :key="o.id">
             <td>{{ o.id }}</td>
             <td><code style="font-size: 13px">{{ o.order_no }}</code></td>
             <td>{{ o.member_name }}</td>
+            <td>
+              <span :class="['badge', o.source === 'customer' ? 'badge-success' : 'badge-info']">
+                {{ o.source === 'customer' ? '顾客' : '店员' }}
+              </span>
+            </td>
             <td>¥{{ o.total_price.toFixed(1) }}</td>
             <td><strong>¥{{ o.final_price.toFixed(1) }}</strong></td>
             <td><span class="badge badge-info">{{ o.payment }}</span></td>

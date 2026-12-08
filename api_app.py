@@ -25,8 +25,28 @@ if _origins:
 init_config(app)
 db.init_app(app)
 
+
+def _ensure_schema(app):
+    """轻量自动迁移：给既有库补上 order.source 列（create_all 不会给已存在的表加列）"""
+    from sqlalchemy import inspect, text
+
+    inspector = inspect(db.engine)
+    if "order" not in inspector.get_table_names():
+        return
+    cols = {c["name"] for c in inspector.get_columns("order")}
+    if "source" not in cols:
+        prep = db.engine.dialect.identifier_preparer
+        tbl = prep.quote("order")  # MySQL 用反引号、Postgres 用双引号，方言自适应
+        with db.engine.begin() as conn:
+            conn.execute(text(
+                f"ALTER TABLE {tbl} ADD COLUMN source VARCHAR(20) DEFAULT 'staff'"
+            ))
+        print("--- 已为 order 表补充 source 列")
+
+
 with app.app_context():
     db.create_all()
+    _ensure_schema(app)
     init_menu_data()
     init_admin()
 

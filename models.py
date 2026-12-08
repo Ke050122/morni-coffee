@@ -86,6 +86,7 @@ class Order(db.Model):
     final_price = db.Column(db.Float, default=0.0, comment="实付")
     payment = db.Column(db.String(20), default="微信", comment="支付方式")
     note = db.Column(db.String(500), comment="备注")
+    source = db.Column(db.String(20), default="staff", comment="来源: staff / customer")
     created_at = db.Column(db.DateTime, default=datetime.now, comment="下单时间")
 
     items = db.relationship("OrderItem", backref="order_ref", lazy="dynamic",

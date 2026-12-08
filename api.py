@@ -102,6 +102,7 @@ def order_to_dict(o, with_items=False):
         "final_price": round(o.final_price or 0, 2),
         "payment": o.payment,
         "note": o.note or "",
+        "source": o.source or "staff",
         "created_at": o.created_at.strftime("%Y-%m-%d %H:%M"),
     }
     if with_items:
@@ -253,6 +254,36 @@ def orderable_menu():
     })
 
 
+# ──────────────────── 顾客端（公开，无需登录）────────────────────
+@api_bp.get("/public/menu")
+def public_menu():
+    """顾客自助点单：公开菜单（只在售菜品）"""
+    return orderable_menu()
+
+
+@api_bp.post("/public/orders")
+def create_customer_order():
+    """顾客自助下单：免登录，订单来源标记为 customer"""
+    data = request.get_json(silent=True) or {}
+    result = _create_order(data, source="customer")
+    if isinstance(result, tuple):
+        return fail(result[0], result[1])
+    o = result
+    # 顾客视图：只回传必要信息，避免暴露内部字段
+    return ok({
+        "order_no": o.order_no,
+        "member_name": o.member_name,
+        "final_price": round(o.final_price or 0, 2),
+        "payment": o.payment,
+        "created_at": o.created_at.strftime("%Y-%m-%d %H:%M"),
+        "items": [
+            {"item_name": oi.item_name, "quantity": oi.quantity,
+             "subtotal": round(oi.subtotal or 0, 2)}
+            for oi in o.items
+        ],
+    }, "下单成功")
+
+
 # ──────────────────── 订单 ────────────────────
 @api_bp.get("/orders")
 def list_orders():
@@ -278,19 +309,20 @@ def get_order(order_id):
     return ok(order_to_dict(o, with_items=True))
 
 
-@api_bp.post("/orders")
-@login_required
-def create_order():
-    data = request.get_json(silent=True) or {}
+def _create_order(data, source="staff"):
+    """创建订单（店员端与顾客端共用）。成功返回 Order，失败返回 (msg, code) 元组。"""
     raw_items = data.get("items") or []
     if not raw_items:
-        return fail("请至少添加一个商品")
+        return ("请至少添加一个商品", 400)
+    if not isinstance(raw_items, list):
+        return ("订单明细格式错误", 400)
 
     order = Order(
         order_no=gen_order_no(),
-        member_name=(data.get("member_name") or "").strip() or "散客",
+        member_name=(data.get("member_name") or "").strip()[:50] or "散客",
         payment=data.get("payment", "微信"),
-        note=data.get("note", ""),
+        note=(data.get("note") or "")[:500],
+        source=source,
     )
     addon_prices = {o.label: o.price
                     for o in CustomOption.query.filter_by(option_type="add_on").all()}
@@ -298,9 +330,9 @@ def create_order():
     total = 0.0
     for ri in raw_items:
         menu_item = MenuItem.query.get(ri.get("item_id"))
-        if not menu_item:
+        if not menu_item or not menu_item.is_available:
             continue
-        qty = max(1, int(ri.get("qty", 1)))
+        qty = max(1, min(int(ri.get("qty", 1)), 99))
         unit_price = parse_price(menu_item.price)
         add_on = ri.get("add_on", "") or ""
         subtotal = (unit_price + addon_prices.get(add_on, 0)) * qty
@@ -315,11 +347,24 @@ def create_order():
             subtotal=round(subtotal, 2),
         ))
 
+    if not order.items:
+        return ("订单中没有有效商品", 400)
+
     order.total_price = round(total, 2)
     order.final_price = round(total, 2)
     db.session.add(order)
     db.session.commit()
-    return ok(order_to_dict(order, with_items=True), "下单成功")
+    return order
+
+
+@api_bp.post("/orders")
+@login_required
+def create_order():
+    data = request.get_json(silent=True) or {}
+    result = _create_order(data, source="staff")
+    if isinstance(result, tuple):
+        return fail(result[0], result[1])
+    return ok(order_to_dict(result, with_items=True), "下单成功")
 
 
 @api_bp.delete("/orders/<int:order_id>")

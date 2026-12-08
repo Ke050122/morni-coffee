@@ -44,8 +44,19 @@ export interface Order {
   final_price: number
   payment: string
   note: string
+  source?: 'staff' | 'customer' | string
   created_at: string
   items?: OrderItem[]
+}
+
+/** 顾客端下单结果（精简字段） */
+export interface CustomerOrderResult {
+  order_no: string
+  member_name: string
+  final_price: number
+  payment: string
+  created_at: string
+  items: { item_name: string; quantity: number; subtotal: number }[]
 }
 
 export interface OrderableMenu {
