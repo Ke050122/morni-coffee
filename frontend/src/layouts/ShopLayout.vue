@@ -13,11 +13,11 @@ const cart = useCartStore()
       <span class="brand-text">猫腻 MORNI COFFEE</span>
     </RouterLink>
     <div class="shop-nav-right">
+      <RouterLink to="/login" class="nav-admin">管理入口</RouterLink>
       <RouterLink to="/shop" class="nav-cart">
         点单
         <span v-if="cart.count" class="cart-pill">{{ cart.count }}</span>
       </RouterLink>
-      <RouterLink to="/login" class="nav-admin">管理入口</RouterLink>
     </div>
   </nav>
 
@@ -76,17 +76,17 @@ const cart = useCartStore()
   border-radius: 10px; padding: 0 5px;
 }
 .nav-admin {
-  color: rgba(245, 237, 228, 0.6); text-decoration: none; font-size: 13px;
+  color: rgba(245, 237, 228, 0.45); text-decoration: none; font-size: 12px;
   transition: 0.2s;
 }
-.nav-admin:hover { color: #f5ede4; }
+.nav-admin:hover { color: rgba(245, 237, 228, 0.9); }
 
 .shop-main { max-width: 960px; margin: 0 auto; padding: 22px 16px 120px; }
 
 @media (max-width: 600px) {
   .shop-brand .brand-text { font-size: 15px; letter-spacing: 0; }
   .nav-cart { padding: 6px 12px; font-size: 13px; }
-  .nav-admin { display: none; }
+  .nav-admin { font-size: 11px; }
   .shop-main { padding: 16px 12px 130px; }
 }
 </style>

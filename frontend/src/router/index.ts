@@ -20,11 +20,11 @@ const router = createRouter({
       component: () => import('@/views/LoginView.vue'),
       meta: { public: true, title: '登录' },
     },
-    // ── 管理端（需登录）──
+    // ── 管理端（需登录）；根路径默认进顾客点单端 ──
     {
       path: '/',
       component: () => import('@/layouts/MainLayout.vue'),
-      redirect: '/dashboard',
+      redirect: '/shop',
       children: [
         { path: 'dashboard', name: 'dashboard', component: () => import('@/views/DashboardView.vue'), meta: { title: '数据看板' } },
         { path: 'menu', name: 'menu', component: () => import('@/views/menu/MenuListView.vue'), meta: { title: '菜单管理' } },
@@ -35,7 +35,7 @@ const router = createRouter({
         { path: 'order/:id', name: 'order-detail', component: () => import('@/views/order/OrderDetailView.vue'), meta: { title: '订单详情' } },
       ],
     },
-    { path: '/:pathMatch(.*)*', redirect: '/dashboard' },
+    { path: '/:pathMatch(.*)*', redirect: '/shop' },
   ],
 })
 
