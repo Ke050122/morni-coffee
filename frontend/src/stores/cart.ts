@@ -22,6 +22,13 @@ export function parsePrice(price: string): number {
   return 15
 }
 
+export interface AddOptions {
+  sweetness?: string
+  temp?: string
+  addOn?: string
+  qty?: number
+}
+
 export const useCartStore = defineStore('cart', () => {
   const lines = ref<CartLine[]>([])
   const addOnPrices = ref<Record<string, number>>({})
@@ -32,15 +39,16 @@ export const useCartStore = defineStore('cart', () => {
     lines.value.reduce((s, l) => s + (l.unitPrice + (addOnPrices.value[l.addOn] || 0)) * l.qty, 0),
   )
 
-  function add(item: MenuItem) {
+  function add(item: MenuItem, opts: AddOptions = {}) {
+    const qty = opts.qty && opts.qty > 0 ? Math.floor(opts.qty) : 1
     lines.value.push({
       uid: `c${seq++}`,
       item,
       unitPrice: parsePrice(item.price),
-      qty: 1,
-      sweetness: '',
-      temp: '',
-      addOn: '',
+      qty,
+      sweetness: opts.sweetness ?? '',
+      temp: opts.temp ?? '',
+      addOn: opts.addOn ?? '',
     })
   }
 

@@ -4,9 +4,10 @@ import { useRouter } from 'vue-router'
 import { getOrderableMenu } from '@/api/menu'
 import { createOrder } from '@/api/order'
 import type { OrderableMenu, MenuItem } from '@/types'
-import { useCartStore } from '@/stores/cart'
+import { useCartStore, parsePrice } from '@/stores/cart'
 import { useToast } from '@/composables/useToast'
 import { useForm, type FormSchema } from '@/composables/useForm'
+import { AppModal } from '@/components/ui'
 
 const router = useRouter()
 const toast = useToast()
@@ -44,8 +45,38 @@ onMounted(async () => {
   }
 })
 
-function add(item: MenuItem) {
-  cart.add(item)
+// ── 商品配置浮窗 ──
+const modalOpen = ref(false)
+const activeItem = ref<MenuItem | null>(null)
+const opts = reactive({ sweetness: '', temp: '', addOn: '', qty: 1 })
+
+const addOnPrice = computed(() => cart.addOnPrices?.[opts.addOn] || 0)
+const unitPrice = computed(() => (activeItem.value ? parsePrice(activeItem.value.price) : 0))
+const previewSubtotal = computed(() => (unitPrice.value + addOnPrice.value) * opts.qty)
+
+function openItem(item: MenuItem) {
+  activeItem.value = item
+  opts.sweetness = ''
+  opts.temp = ''
+  opts.addOn = ''
+  opts.qty = 1
+  modalOpen.value = true
+}
+
+function stepQty(delta: number) {
+  opts.qty = Math.max(1, opts.qty + delta)
+}
+
+function confirmAdd() {
+  if (!activeItem.value) return
+  cart.add(activeItem.value, {
+    sweetness: opts.sweetness,
+    temp: opts.temp,
+    addOn: opts.addOn,
+    qty: opts.qty,
+  })
+  modalOpen.value = false
+  toast.success(`已加入购物车：${activeItem.value.name}`)
 }
 
 function lineSubtotal(uid: string) {
@@ -112,7 +143,7 @@ async function submit() {
           <span class="cat-count">{{ g.items.length }}</span>
         </div>
         <div class="menu-grid">
-          <div v-for="item in g.items" :key="item.id" class="menu-card" @click="add(item)">
+          <div v-for="item in g.items" :key="item.id" class="menu-card" @click="openItem(item)">
             <div class="name">{{ item.name }}</div>
             <div class="price">{{ item.price }}</div>
             <div v-if="item.is_featured" class="badge-feat">★ 推荐</div>
@@ -191,6 +222,62 @@ async function submit() {
       </div>
     </div>
   </div>
+
+  <!-- 商品配置浮窗 -->
+  <AppModal v-model:open="modalOpen" :title="activeItem ? activeItem.name : '选择规格'" max-width="440px">
+    <div v-if="activeItem" class="cfg">
+      <div class="cfg-price">单价 <strong>¥{{ unitPrice }}</strong>（{{ activeItem.price }}）</div>
+
+      <div v-if="sweetnessLabels.length" class="cfg-group">
+        <div class="cfg-label">甜度</div>
+        <div class="cfg-chips">
+          <button
+            v-for="s in sweetnessLabels" :key="s" type="button"
+            class="chip" :class="{ on: opts.sweetness === s }"
+            @click="opts.sweetness = s"
+          >{{ s }}</button>
+        </div>
+      </div>
+
+      <div v-if="tempLabels.length" class="cfg-group">
+        <div class="cfg-label">温度</div>
+        <div class="cfg-chips">
+          <button
+            v-for="t in tempLabels" :key="t" type="button"
+            class="chip" :class="{ on: opts.temp === t }"
+            @click="opts.temp = t"
+          >{{ t }}</button>
+        </div>
+      </div>
+
+      <div v-if="addOnLabels.length" class="cfg-group">
+        <div class="cfg-label">加料</div>
+        <div class="cfg-chips">
+          <button type="button" class="chip" :class="{ on: opts.addOn === '' }" @click="opts.addOn = ''">不加</button>
+          <button
+            v-for="a in addOnLabels" :key="a" type="button"
+            class="chip" :class="{ on: opts.addOn === a }"
+            @click="opts.addOn = a"
+          >{{ a }}</button>
+        </div>
+      </div>
+
+      <div class="cfg-group qty-row">
+        <div class="cfg-label">数量</div>
+        <div class="stepper">
+          <button type="button" :disabled="opts.qty <= 1" @click="stepQty(-1)">−</button>
+          <span>{{ opts.qty }}</span>
+          <button type="button" @click="stepQty(1)">＋</button>
+        </div>
+      </div>
+    </div>
+
+    <template #footer>
+      <button type="button" class="btn btn-success" @click="confirmAdd">
+        加入购物车 · ¥{{ previewSubtotal.toFixed(1) }}
+      </button>
+    </template>
+  </AppModal>
 </template>
 
 <style scoped>
@@ -264,6 +351,34 @@ async function submit() {
   font-weight: 700; padding: 1px 7px; border-radius: 10px;
 }
 .empty-state { text-align: center; padding: 24px 0; color: #c0b0a0; font-size: 13px; }
+
+/* 浮窗内配置样式 */
+.cfg-price { font-size: 13px; color: #8b7356; margin-bottom: 14px; }
+.cfg-price strong { color: #c0392b; font-size: 16px; }
+.cfg-group { margin-bottom: 16px; }
+.cfg-label { font-size: 13px; font-weight: 600; color: #5c4033; margin-bottom: 8px; }
+.cfg-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  padding: 7px 14px; border-radius: 20px; border: 1.5px solid #e2d6c7;
+  background: #fdfcfa; color: #6d4c3a; font-size: 13px; cursor: pointer;
+  font-family: inherit; transition: all 0.18s;
+}
+.chip:hover { border-color: #b8835a; }
+.chip.on {
+  background: linear-gradient(135deg, #b8835a, #9a6b46);
+  border-color: #b8835a; color: #fff; font-weight: 600;
+}
+.qty-row { display: flex; align-items: center; justify-content: space-between; }
+.qty-row .cfg-label { margin-bottom: 0; }
+.stepper { display: flex; align-items: center; border: 1.5px solid #e2d6c7; border-radius: 10px; overflow: hidden; }
+.stepper button {
+  width: 38px; height: 36px; border: none; background: #fdfcfa; color: #5c4033;
+  font-size: 18px; cursor: pointer; font-family: inherit; transition: 0.18s;
+}
+.stepper button:hover:not(:disabled) { background: #f5ede4; }
+.stepper button:disabled { color: #d0c4b6; cursor: not-allowed; }
+.stepper span { width: 44px; text-align: center; font-size: 15px; font-weight: 600; color: #3d2b1f; }
+
 @media (max-width: 820px) {
   .order-layout { flex-direction: column; align-items: stretch; }
   .order-right { width: 100%; }

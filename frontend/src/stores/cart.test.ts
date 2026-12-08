@@ -52,6 +52,26 @@ describe('useCartStore', () => {
     expect(cart.total).toBe(36)
   })
 
+  it('add 支持带选项与数量（浮窗下单）', () => {
+    const cart = useCartStore()
+    cart.setAddOnPrices({ 椰果: 2 })
+    cart.add(makeItem({ price: '10' }), { sweetness: '半糖 50%', temp: '少冰', addOn: '椰果', qty: 2 })
+    const line = cart.lines[0]
+    expect(line.sweetness).toBe('半糖 50%')
+    expect(line.temp).toBe('少冰')
+    expect(line.addOn).toBe('椰果')
+    expect(line.qty).toBe(2)
+    // (10 + 2) * 2 = 24
+    expect(cart.total).toBe(24)
+    expect(cart.count).toBe(2)
+  })
+
+  it('add 的 qty 非法时回落为 1', () => {
+    const cart = useCartStore()
+    cart.add(makeItem(), { qty: 0 })
+    expect(cart.lines[0].qty).toBe(1)
+  })
+
   it('remove 删除指定行', () => {
     const cart = useCartStore()
     cart.add(makeItem())
